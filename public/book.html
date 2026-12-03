@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Slot — Escape Gaming Cafe</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container" style="max-width:480px;padding-top:32px;">
+    <div class="session-card">
+      <h2 style="margin:0;color:#ef4444;text-transform:uppercase;">Escape Gaming — Book Slot</h2>
+      <p style="margin:0;color:#9ca3af;font-size:0.9rem;">Reserve your PC or PS5 slot. We will confirm availability shortly.</p>
+      <form id="form-book">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="bk-name" required placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label>Phone / WhatsApp</label>
+          <input id="bk-phone" required placeholder="10-digit number">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Device</label>
+            <select id="bk-device">
+              <option value="PC">PC</option>
+              <option value="PS5">PS5</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>People</label>
+            <input id="bk-people" type="number" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Game</label>
+          <select id="bk-game"></select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Time Slot</label>
+          <input id="bk-slot" type="time" required>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;">Request Booking</button>
+      </form>
+      <div id="bk-success" class="hidden" style="color:#4ade80;font-weight:700;">
+        Booking request sent! The front desk has been notified.
+      </div>
+    </div>
+  </div>
+  <script>
+    const gamesByDev = {
+      PC: ['Standard', 'Valorant', 'Roblox', 'GTA V'],
+      PS5: ['Standard', 'GTA VI', 'WWE', 'God of War', 'Mortal Kombat']
+    };
+    const devSel = document.getElementById('bk-device');
+    const gameSel = document.getElementById('bk-game');
+    function updateGames() {
+      gameSel.innerHTML = gamesByDev[devSel.value].map(g => `<option value="${g}">${g}</option>`).join('');
+    }
+    devSel.addEventListener('change', updateGames);
+    updateGames();
+
+    document.getElementById('form-book').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: document.getElementById('bk-name').value,
+          phone: document.getElementById('bk-phone').value,
+          deviceType: devSel.value,
+          peopleCount: Number(document.getElementById('bk-people').value),
+          gameTag: gameSel.value,
+          slotTime: document.getElementById('bk-slot').value
+        })
+      });
+      if (res.ok) {
+        document.getElementById('form-book').classList.add('hidden');
+        document.getElementById('bk-success').classList.remove('hidden');
+      } else {
+        const d = await res.json();
+        alert(d.error || 'Failed to submit booking');
+      }
+    });
+  </script>
+</body>
+</html>

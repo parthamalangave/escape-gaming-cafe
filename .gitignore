@@ -1,0 +1,4 @@
+node_modules/
+data/
+tests/test-ledger.db*
+.DS_Store

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escape Gaming Cafe</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Lockup Shutter Intro -->
+  <div id="shutter-gate" class="shutter-gate">
+    <button id="btn-open-shutter" aria-label="Open Now" onclick="document.getElementById('shutter-gate').classList.add('opened')" style="position:absolute;top:63%;left:50%;transform:translate(-50%,-50%);width:300px;height:70px;background:transparent;border:none;cursor:pointer;z-index:10;"></button>
+  </div>
+
+  <!-- Jail Atmosphere Overlays (All Pages) -->
+  <div class="jail-atmosphere" aria-hidden="true">
+    <svg class="web-corner web-tl" viewBox="0 0 100 100" fill="none"><path d="M0 0 L100 0 M0 0 L0 100 M0 0 L75 75 M0 0 L90 35 M0 0 L35 90 M20 0 Q20 20 0 20 M45 0 Q45 45 0 45 M75 0 Q75 75 0 75" stroke="rgba(255,255,255,0.12)" stroke-width="1"/></svg>
+    <svg class="web-corner web-tr" viewBox="0 0 100 100" fill="none"><path d="M100 0 L0 0 M100 0 L100 100 M100 0 L25 75 M100 0 L10 35 M100 0 L65 90 M80 0 Q80 20 100 20 M55 0 Q55 45 100 45 M25 0 Q25 75 100 75" stroke="rgba(255,255,255,0.12)" stroke-width="1"/></svg>
+    <div class="crawling-spider">🕷️</div>
+    <div class="jail-skeleton">💀</div>
+  </div>
+  <header class="topbar">
+    <div class="brand" style="display:flex;align-items:center;gap:10px;">
+      <svg width="170" height="44" viewBox="0 0 170 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Escape Gaming">
+        <!-- Tally marks -->
+        <g stroke="#e5e7eb" stroke-width="2" stroke-linecap="round">
+          <line x1="22" y1="2" x2="22" y2="11"/>
+          <line x1="27" y1="2" x2="27" y2="11"/>
+          <line x1="32" y1="2" x2="32" y2="11"/>
+          <line x1="37" y1="2" x2="37" y2="11"/>
+          <line x1="19" y1="9" x2="40" y2="4" stroke="#dc2626"/>
+        </g>
+        <!-- Red Crown -->
+        <path d="M52 10 L55 3 L60 7 L65 3 L68 10 Z" fill="#dc2626"/>
+        <!-- ESCAPE text -->
+        <text x="6" y="31" fill="#f3f4f6" font-family="Impact, 'Arial Black', sans-serif" font-size="22" font-weight="900" letter-spacing="2">ESCAPE</text>
+        <!-- Blood red slash -->
+        <line x1="2" y1="26" x2="104" y2="19" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- GAMING text -->
+        <text x="26" y="42" fill="#dc2626" font-family="Impact, 'Arial Black', sans-serif" font-size="9.5" font-weight="800" letter-spacing="4">GAMING</text>
+      </svg>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="board">Live Board</button>
+      <button class="tab" data-tab="pending">Pending</button>
+      <button class="tab" data-tab="bookings">Bookings <span id="bookings-badge" class="badge confirm hidden">0</span></button>
+      <button class="tab" data-tab="daily">Daily Ledger</button>
+      <button class="tab" data-tab="customers">Customers</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <div id="toast-container" class="toast-container"></div>
+  <div id="alert-banner" class="alert-banner hidden"></div>
+
+  <main class="container">
+    <!-- LIVE BOARD -->
+    <section id="tab-board" class="tab-panel active">
+      <div class="summary-strip">
+        <div class="stat-card">
+          <div class="stat-label">Today's Cash</div>
+          <div id="stat-cash" class="stat-value">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Today's GPay</div>
+          <div id="stat-gpay" class="stat-value">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Pending</div>
+          <div id="stat-pending" class="stat-value warn">₹0.00</div>
+        </div>
+        <div class="actions-bar">
+          <button id="btn-new-entry" class="btn primary">+ New Entry</button>
+          <button id="btn-walkin-snack" class="btn secondary">+ Walk-in Snack</button>
+        </div>
+      </div>
+
+      <div id="setup-checklist" class="checklist-banner hidden"></div>
+      <div id="restart-notice" class="notice-banner hidden"></div>
+
+      <div id="board-grid" class="board-grid"></div>
+    </section>
+
+    <!-- PENDING -->
+    <section id="tab-pending" class="tab-panel">
+      <div class="panel-header">
+        <h2>Pending Balances</h2>
+      </div>
+      <div id="pending-list" class="table-wrap"></div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="tab-bookings" class="tab-panel">
+      <div class="panel-header">
+        <h2>QR Slot Bookings</h2>
+      </div>
+      <div id="bookings-qr-box" class="stat-card" style="margin-bottom:16px;"></div>
+      <div id="bookings-list" class="table-wrap"></div>
+    </section>
+
+    <!-- DAILY LEDGER -->
+    <section id="tab-daily" class="tab-panel">
+      <div class="panel-header">
+        <h2>Daily Notebook Ledger</h2>
+        <div class="row-gap">
+          <input type="date" id="daily-date">
+          <button id="btn-daily-csv" class="btn secondary">Export CSV</button>
+          <button id="btn-daily-print" class="btn secondary">Print</button>
+        </div>
+      </div>
+      <div id="daily-totals" class="summary-strip"></div>
+      <div id="daily-table" class="table-wrap"></div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="panel-header">
+        <h2>Customers & Memberships</h2>
+        <div class="row-gap">
+          <input type="text" id="customer-search" placeholder="Search name or phone...">
+          <button id="btn-new-customer" class="btn primary">+ Add Customer</button>
+        </div>
+      </div>
+      <div id="customers-list" class="table-wrap"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="panel-header">
+        <h2>Settings & Pricing</h2>
+        <div class="row-gap">
+          <a href="/api/backup" class="btn secondary">Download Backup</a>
+          <label class="btn secondary">
+            Restore Backup
+            <input type="file" id="restore-file" accept=".db" hidden>
+          </label>
+        </div>
+      </div>
+      <div id="settings-content"></div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="btn-icon">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
