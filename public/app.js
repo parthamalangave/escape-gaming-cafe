@@ -247,6 +247,7 @@ document.getElementById('btn-new-entry').addEventListener('click', async () => {
         <select id="ne-init-slab">
           <option value="">None (open timer)</option>
         </select>
+        <input id="ne-init-amount" type="number" min="0" step="1" placeholder="Or enter custom ₹ amount (e.g. 120)" style="margin-top:6px;">
       </div>
       <div id="ne-member-pkg" class="form-group hidden">
         <label>Add Recharge Package (optional)</label>
@@ -396,10 +397,16 @@ document.getElementById('btn-new-entry').addEventListener('click', async () => {
       });
       if (!isMember) {
         const initSlabId = document.getElementById('ne-init-slab').value;
+        const initAmtRs = Number(document.getElementById('ne-init-amount').value || 0);
         if (initSlabId) {
           await api(`/api/sessions/${created.session.id}/add-time`, {
             method: 'POST',
             body: JSON.stringify({ slabId: Number(initSlabId), requestId: newRequestId() })
+          });
+        } else if (initAmtRs > 0) {
+          await api(`/api/sessions/${created.session.id}/add-time`, {
+            method: 'POST',
+            body: JSON.stringify({ amountPaise: Math.round(initAmtRs * 100), requestId: newRequestId() })
           });
         }
       } else {
