@@ -484,7 +484,8 @@ function createApp({ db, nowFn = () => Date.now(), dbPath = null }) {
     const snacks = db.prepare('SELECT * FROM snack_sales WHERE session_id = ? AND voided = 0').all(sessionId);
     const snacksTotalPaise = snacks.reduce((acc, s) => acc + s.total_paise, 0);
     const paidSoFarPaise = getSessionPaidPaise(sessionId);
-    const gamingTotalPaise = session.gaming_charge_paise + extraCalc.totalPaise;
+    const baseGamingPaise = session.is_member ? 0 : session.gaming_charge_paise;
+    const gamingTotalPaise = baseGamingPaise + extraCalc.totalPaise;
     const totalBillPaise = gamingTotalPaise + snacksTotalPaise;
     const amountDuePaise = Math.max(0, totalBillPaise - paidSoFarPaise);
 
