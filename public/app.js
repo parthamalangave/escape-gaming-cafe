@@ -739,7 +739,7 @@ async function loadDaily() {
     <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value warn">${fmtPaise(t.pendingTotalPaise)}</div></div>
   `;
   document.getElementById('daily-table').innerHTML = `<table>
-    <thead><tr><th>#</th><th>Name</th><th>Start</th><th>Device</th><th>People</th><th>Type</th><th>Cash</th><th>GPay</th><th>Tick</th></tr></thead>
+    <thead><tr><th>#</th><th>Name</th><th>Start</th><th>Device</th><th>People</th><th>Type</th><th>Cash</th><th>GPay</th><th>Tick</th><th>Edit</th></tr></thead>
     <tbody>
       ${data.rows.map((r) => `
         <tr class="${r.status === 'cancelled' ? 'cancelled' : ''}">
@@ -752,11 +752,28 @@ async function loadDaily() {
           <td>${fmtPaise(r.cashPaise)}</td>
           <td>${fmtPaise(r.gpayPaise)}</td>
           <td><button class="btn btn-sm" onclick="toggleTick(${r.id})">${r.verified_tick ? '✓' : '○'}</button></td>
+          <td><button class="btn btn-sm" onclick="editDailyPayment(${r.id}, ${r.cashPaise}, ${r.gpayPaise})">Edit</button></td>
         </tr>
       `).join('')}
     </tbody>
   </table>`;
 }
+
+window.editDailyPayment = async (id, curCashPaise, curGpayPaise) => {
+  const cashStr = prompt('Cash amount (₹):', (curCashPaise / 100).toFixed(2));
+  if (cashStr === null) return;
+  const gpayStr = prompt('GPay amount (₹):', (curGpayPaise / 100).toFixed(2));
+  if (gpayStr === null) return;
+  await api(`/api/sessions/${id}/edit-payment`, {
+    method: 'POST',
+    body: JSON.stringify({
+      cashPaise: Math.round(Number(cashStr || 0) * 100),
+      gpayPaise: Math.round(Number(gpayStr || 0) * 100)
+    })
+  });
+  loadDaily();
+  loadBoard();
+};
 
 window.toggleTick = async (id) => {
   await api(`/api/sessions/${id}/tick`, { method: 'POST' });

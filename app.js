@@ -602,6 +602,26 @@ function createApp({ db, nowFn = () => Date.now(), dbPath = null }) {
     res.json({ verified_tick: nextTick });
   });
 
+  app.post('/api/sessions/:id/edit-payment', (req, res) => {
+    const sessionId = Number(req.params.id);
+    const session = db.prepare('SELECT * FROM sessions WHERE id = ?').get(sessionId);
+    if (!session) return res.status(404).json({ error: 'Session not found.' });
+    const cPaise = Math.max(0, Math.round(Number(req.body.cashPaise) || 0));
+    const gPaise = Math.max(0, Math.round(Number(req.body.gpayPaise) || 0));
+    const nowMs = nowFn();
+    const tx = db.transaction(() => {
+      db.prepare("UPDATE payments SET voided = 1, void_reason = 'Edited in Daily Ledger' WHERE session_id = ? AND voided = 0").run(sessionId);
+      if (cPaise + gPaise > 0) {
+        db.prepare(`
+          INSERT INTO payments (session_id, customer_id, cash_paise, gpay_paise, total_paise, note, created_at_ms)
+          VALUES (?, ?, ?, ?, ?, 'Edited in Daily Ledger', ?)
+        `).run(sessionId, session.customer_id, cPaise, gPaise, cPaise + gPaise, nowMs);
+      }
+    });
+    tx();
+    res.json({ ok: true });
+  });
+
   app.post('/api/sessions/:id/cancel', (req, res) => {
     const sessionId = Number(req.params.id);
     const { reason } = req.body;
