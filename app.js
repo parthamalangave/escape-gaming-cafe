@@ -340,19 +340,32 @@ function createApp({ db, nowFn = () => Date.now(), dbPath = null }) {
 
         const nowMs = nowFn();
         const tx = db.transaction(() => {
-          db.prepare(`
-            INSERT INTO session_time_additions (session_id, slab_id, amount_paise, minutes_added, note, created_at_ms)
-            VALUES (?, ?, ?, ?, ?, ?)
-          `).run(sessionId, resolvedSlabId, chargePaise, minutesAdded, note, nowMs);
+          if (session.is_member && session.customer_id) {
+            const cpInfo = db.prepare(`
+              INSERT INTO customer_packages (
+                customer_id, package_id, device_type, group_type, total_minutes, remaining_minutes, price_paise, purchased_at_ms
+              ) VALUES (?, NULL, ?, 'solo', ?, ?, ?, ?)
+            `).run(session.customer_id, session.device_type, minutesAdded, minutesAdded, chargePaise, nowMs);
 
-          db.prepare(`
-            UPDATE sessions
-            SET bought_minutes = bought_minutes + ?,
-                gaming_charge_paise = gaming_charge_paise + ?,
-                alert_5m_fired = 0,
-                alert_0m_fired = 0
-            WHERE id = ?
-          `).run(minutesAdded, chargePaise, sessionId);
+            db.prepare(`
+              INSERT INTO balance_ledger (customer_id, customer_package_id, session_id, type, minutes, reason, created_at_ms)
+              VALUES (?, ?, ?, 'credit', ?, ?, ?)
+            `).run(session.customer_id, cpInfo.lastInsertRowid, sessionId, minutesAdded, `Session recharge: ${note}`, nowMs);
+          } else {
+            db.prepare(`
+              INSERT INTO session_time_additions (session_id, slab_id, amount_paise, minutes_added, note, created_at_ms)
+              VALUES (?, ?, ?, ?, ?, ?)
+            `).run(sessionId, resolvedSlabId, chargePaise, minutesAdded, note, nowMs);
+
+            db.prepare(`
+              UPDATE sessions
+              SET bought_minutes = bought_minutes + ?,
+                  gaming_charge_paise = gaming_charge_paise + ?,
+                  alert_5m_fired = 0,
+                  alert_0m_fired = 0
+              WHERE id = ?
+            `).run(minutesAdded, chargePaise, sessionId);
+          }
 
           const cPaise = Math.max(0, Math.round(Number(cashPaise) || 0));
           const gPaise = Math.max(0, Math.round(Number(gpayPaise) || 0));
