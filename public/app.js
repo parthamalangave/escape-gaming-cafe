@@ -218,6 +218,13 @@ document.getElementById('btn-new-entry').addEventListener('click', async () => {
           ${pcCheckboxes}
         </div>
       </div>
+      <div class="form-group hidden" id="ne-ps5-group">
+        <label>Select PS5</label>
+        <select id="ne-ps5-select">
+          <option value="PS5 1">PS5 1</option>
+          <option value="PS5 2">PS5 2</option>
+        </select>
+      </div>
       <div class="form-group hidden" id="ne-players-group">
         <label>Players & Games</label>
         <div id="ne-players-list" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -261,6 +268,7 @@ document.getElementById('btn-new-entry').addEventListener('click', async () => {
   function updateNewEntryOptions() {
     const devType = document.getElementById('ne-device-type').value;
     document.getElementById('ne-pc-group').classList.toggle('hidden', devType === 'PS5');
+    document.getElementById('ne-ps5-group').classList.toggle('hidden', devType !== 'PS5');
 
     const gameSelect = document.getElementById('ne-game');
     const prevGame = gameSelect.value;
@@ -357,7 +365,7 @@ document.getElementById('btn-new-entry').addEventListener('click', async () => {
     try {
       const devType = document.getElementById('ne-device-type').value;
       const ppl = Math.max(1, Number(document.getElementById('ne-people').value || 1));
-      let deviceLabel = 'PS5';
+      let deviceLabel = document.getElementById('ne-ps5-select').value || 'PS5 1';
       if (devType === 'PC') {
         const checked = Array.from(document.querySelectorAll('input[name="ne-pc-chk"]:checked')).map((c) => c.value);
         if (checked.length !== ppl) {

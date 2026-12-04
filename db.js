@@ -200,7 +200,7 @@ function seedPricingIfEmpty(db) {
 
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   insertSetting.run('pc_count', '10');
-  insertSetting.run('ps5_count', '1');
+  insertSetting.run('ps5_count', '2');
   insertSetting.run('gta_vi_billing_mode', 'per_console');
 
   const insertSlab = db.prepare(`

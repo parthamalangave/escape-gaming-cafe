@@ -96,7 +96,7 @@
     function updateDeviceOptions() {
       gameSel.innerHTML = gamesByDev[devSel.value].map(g => `<option value="${g}">${g}</option>`).join('');
       if (devSel.value === 'PS5') {
-        pcSel.innerHTML = '<option value="PS5">PS5</option>';
+        pcSel.innerHTML = '<option value="Any PS5">Any Available PS5</option><option value="PS5 1">PS5 1</option><option value="PS5 2">PS5 2</option>';
       } else {
         pcSel.innerHTML = '<option value="Any PC">Any Available PC</option>' +
           Array.from({ length: 10 }, (_, i) => `<option value="PC ${i + 1}">PC ${i + 1}</option>`).join('');
@@ -106,7 +106,7 @@
 
     function checkDeviceAvailability() {
       const chosen = pcSel.value;
-      if (!chosen || chosen === 'Any PC') {
+      if (!chosen || chosen === 'Any PC' || chosen === 'Any PS5') {
         availMsg.classList.add('hidden');
         return;
       }
