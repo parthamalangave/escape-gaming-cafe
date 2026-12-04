@@ -10,7 +10,11 @@
   <div class="container" style="max-width:480px;padding-top:32px;">
     <div class="session-card">
       <h2 style="margin:0;color:#ef4444;text-transform:uppercase;">Escape Gaming — Book Slot</h2>
-      <p style="margin:0;color:#9ca3af;font-size:0.9rem;">Reserve your PC or PS5 slot. We will confirm availability shortly.</p>
+      <div class="checklist-banner" style="margin:4px 0 8px 0;font-size:0.84rem;">
+        <strong>Booking Rules:</strong><br>
+        • Bookings are allowed up to <strong>1 day in advance</strong> only.<br>
+        • <strong>5-minute buffer:</strong> If you fail to arrive within 5 minutes of your booked time, the slot will be allotted to someone else.
+      </div>
       <form id="form-book">
         <div class="form-group">
           <label>Your Name</label>
@@ -22,24 +26,37 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Device</label>
+            <label>Device Type</label>
             <select id="bk-device">
               <option value="PC">PC</option>
               <option value="PS5">PS5</option>
             </select>
           </div>
           <div class="form-group">
+            <label>Preferred PC / Console</label>
+            <select id="bk-pc"></select>
+          </div>
+        </div>
+        <div id="bk-avail-msg" class="badge confirm hidden" style="margin-bottom:10px;display:block;white-space:normal;"></div>
+        <div class="form-row">
+          <div class="form-group">
             <label>People</label>
             <input id="bk-people" type="number" min="1" value="1" required>
           </div>
+          <div class="form-group">
+            <label>Game</label>
+            <select id="bk-game"></select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Game</label>
-          <select id="bk-game"></select>
-        </div>
-        <div class="form-group">
-          <label>Preferred Time Slot</label>
-          <input id="bk-slot" type="time" required>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Booking Date (Max 1 day prior)</label>
+            <input id="bk-date" type="date" required>
+          </div>
+          <div class="form-group">
+            <label>Preferred Time</label>
+            <input id="bk-slot" type="time" required>
+          </div>
         </div>
         <button type="submit" class="btn primary" style="width:100%;">Request Booking</button>
       </form>
@@ -49,20 +66,75 @@
     </div>
   </div>
   <script>
+    const today = new Date();
+    const tomorrow = new Date(today.getTime() + 86400000);
+    const fmtDate = (d) => d.toISOString().slice(0, 10);
+    const dateInput = document.getElementById('bk-date');
+    dateInput.min = fmtDate(today);
+    dateInput.max = fmtDate(tomorrow);
+    dateInput.value = fmtDate(today);
+
     const gamesByDev = {
       PC: ['Standard', 'Valorant', 'Roblox', 'GTA V'],
       PS5: ['Standard', 'GTA VI', 'WWE', 'God of War', 'Mortal Kombat']
     };
     const devSel = document.getElementById('bk-device');
+    const pcSel = document.getElementById('bk-pc');
     const gameSel = document.getElementById('bk-game');
-    function updateGames() {
-      gameSel.innerHTML = gamesByDev[devSel.value].map(g => `<option value="${g}">${g}</option>`).join('');
+    const availMsg = document.getElementById('bk-avail-msg');
+    let liveRunning = [];
+
+    async function fetchAvailability() {
+      try {
+        const res = await fetch('/api/availability');
+        const data = await res.json();
+        liveRunning = data.running || [];
+        checkDeviceAvailability();
+      } catch (_) {}
     }
-    devSel.addEventListener('change', updateGames);
-    updateGames();
+
+    function updateDeviceOptions() {
+      gameSel.innerHTML = gamesByDev[devSel.value].map(g => `<option value="${g}">${g}</option>`).join('');
+      if (devSel.value === 'PS5') {
+        pcSel.innerHTML = '<option value="PS5">PS5</option>';
+      } else {
+        pcSel.innerHTML = '<option value="Any PC">Any Available PC</option>' +
+          Array.from({ length: 10 }, (_, i) => `<option value="PC ${i + 1}">PC ${i + 1}</option>`).join('');
+      }
+      checkDeviceAvailability();
+    }
+
+    function checkDeviceAvailability() {
+      const chosen = pcSel.value;
+      if (!chosen || chosen === 'Any PC') {
+        availMsg.classList.add('hidden');
+        return;
+      }
+      const match = liveRunning.find((s) =>
+        s.device_label.split(',').map((x) => x.trim().toLowerCase()).includes(chosen.toLowerCase())
+      );
+      if (!match) {
+        availMsg.classList.add('hidden');
+        return;
+      }
+      if (match.is_member) {
+        availMsg.textContent = `⚠️ ${chosen} is already occupied by a Member.`;
+      } else if (match.remainingMinutes !== null && match.remainingMinutes > 0) {
+        availMsg.textContent = `⚠️ ${chosen} is occupied (Non-member). Will be available after ${match.remainingMinutes} min.`;
+      } else {
+        availMsg.textContent = `⚠️ ${chosen} is currently occupied (open timer).`;
+      }
+      availMsg.classList.remove('hidden');
+    }
+
+    devSel.addEventListener('change', updateDeviceOptions);
+    pcSel.addEventListener('change', checkDeviceAvailability);
+    updateDeviceOptions();
+    fetchAvailability();
 
     document.getElementById('form-book').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const slotStr = `${dateInput.value} ${document.getElementById('bk-slot').value} (${pcSel.value})`;
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -72,7 +144,7 @@
           deviceType: devSel.value,
           peopleCount: Number(document.getElementById('bk-people').value),
           gameTag: gameSel.value,
-          slotTime: document.getElementById('bk-slot').value
+          slotTime: slotStr
         })
       });
       if (res.ok) {

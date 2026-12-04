@@ -1116,6 +1116,20 @@ function createApp({ db, nowFn = () => Date.now(), dbPath = null }) {
     res.sendFile(path.join(__dirname, 'public', 'book.html'));
   });
 
+  app.get('/api/availability', (req, res) => {
+    const nowMs = nowFn();
+    const running = db.prepare("SELECT * FROM sessions WHERE status = 'running'").all()
+      .map((s) => {
+        const live = computeSessionLiveState(s, nowMs);
+        return {
+          device_label: s.device_label,
+          is_member: !!s.is_member,
+          remainingMinutes: live.remainingMinutes
+        };
+      });
+    res.json({ running });
+  });
+
   app.get('/api/bookings', (req, res) => {
     const bookings = db.prepare('SELECT * FROM bookings ORDER BY created_at_ms DESC LIMIT 100').all();
     const pendingCount = db.prepare("SELECT COUNT(*) AS c FROM bookings WHERE status = 'pending'").get().c;
