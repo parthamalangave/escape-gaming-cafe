@@ -214,25 +214,25 @@ function seedPricingIfEmpty(db) {
     ['PC', 'solo', null, '30 min', 30, 4500, 0, 0],
     ['PC', 'solo', null, '1 hr', 60, 6000, 0, 0],
     ['PC', 'solo', null, '90 min', 90, 10000, 0, 0],
-    ['PC', 'solo', null, 'Direct 30 min', 30, 5000, 0, 1],
+    ['PC', 'solo', null, 'Direct 30 min', 30, 5000, 0, 0],
 
     // PS5, solo
     ['PS5', 'solo', null, '15 min', 15, 9000, 0, 0],
     ['PS5', 'solo', null, '30 min', 30, 12000, 0, 0],
     ['PS5', 'solo', null, '1 hr', 60, 15000, 0, 0],
     ['PS5', 'solo', null, '90 min', 90, 25000, 0, 0],
-    ['PS5', 'solo', null, '10 min', 10, 8000, 0, 1],
+    ['PS5', 'solo', null, '10 min', 10, 8000, 0, 0],
 
     // PS5, duo or more (per person)
     ['PS5', 'duo_plus', null, '15 min', 15, 7000, 1, 0],
     ['PS5', 'duo_plus', null, '30 min', 30, 10000, 1, 0],
     ['PS5', 'duo_plus', null, '1 hr', 60, 12000, 1, 0],
     ['PS5', 'duo_plus', null, '90 min', 90, 20000, 1, 0],
-    ['PS5', 'duo_plus', null, '10 min', 10, 5000, 1, 1],
+    ['PS5', 'duo_plus', null, '10 min', 10, 5000, 1, 0],
 
-    // PS5 GTA VI (?)
-    ['PS5', 'solo', 'GTA_VI', 'GTA VI 30 min', 30, 15000, 0, 1],
-    ['PS5', 'solo', 'GTA_VI', 'GTA VI 1 hr', 60, 20000, 0, 1]
+    // PS5 GTA VI
+    ['PS5', 'solo', 'GTA_VI', 'GTA VI 30 min', 30, 15000, 0, 0],
+    ['PS5', 'solo', 'GTA_VI', 'GTA VI 1 hr', 60, 20000, 0, 0]
   ];
 
   const insertPkg = db.prepare(`
